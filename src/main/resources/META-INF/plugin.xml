@@ -17,6 +17,11 @@
 
         <platform.lsp.serverSupportProvider
                 implementation="com.github.oxc.project.oxcintellijplugin.oxfmt.lsp.OxfmtLspServerSupportProvider"/>
+        <formattingService
+                implementation="com.github.oxc.project.oxcintellijplugin.oxfmt.lsp.OxfmtFormattingService"/>
+        <codeStyleSettingsModifier
+                implementation="com.github.oxc.project.oxcintellijplugin.oxfmt.codeStyle.OxfmtCodeStyleSettingsModifier"
+                order="first, before org.editorconfig.EditorConfigCodeStyleSettingsModifier"/>
         <platform.lsp.serverSupportProvider
                 implementation="com.github.oxc.project.oxcintellijplugin.oxlint.lsp.OxlintLspServerSupportProvider"/>
 

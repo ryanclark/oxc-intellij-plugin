@@ -18,6 +18,12 @@ class OxfmtSettingsState : BaseState() {
     @get:Attribute("fixAllOnSave")
     var fixAllOnSave by property(false)
 
+    @get:Attribute("runOnReformat")
+    var runOnReformat by property(false)
+
+    @get:Attribute("codeStyleSettingsModifierEnabled")
+    var codeStyleSettingsModifierEnabled by property(true)
+
     @get:Attribute("supportedExtensions")
     var supportedExtensions by list<String>()
 

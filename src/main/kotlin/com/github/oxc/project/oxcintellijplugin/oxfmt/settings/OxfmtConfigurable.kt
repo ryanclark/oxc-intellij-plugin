@@ -17,11 +17,14 @@ import com.intellij.ui.components.JBTextField
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.BottomGap
 import com.intellij.ui.dsl.builder.MutableProperty
+import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.openapi.keymap.KeymapUtil
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.layout.not
 import com.intellij.ui.layout.selected
+import com.intellij.psi.codeStyle.CodeStyleSettingsManager
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import javax.swing.JCheckBox
@@ -34,6 +37,7 @@ class OxfmtConfigurable(private val project: Project) :
     BoundSearchableConfigurable(OxfmtBundle.message("oxfmt.name"), HELP_TOPIC, CONFIGURABLE_ID) {
 
     lateinit var fixAllOnSaveCheckBox: JCheckBox
+    private lateinit var codeStyleModifierCheckBox: JCheckBox
     lateinit var disabledConfiguration: JRadioButton
     private lateinit var automaticConfiguration: JRadioButton
     private lateinit var manualConfiguration: JRadioButton
@@ -129,6 +133,39 @@ class OxfmtConfigurable(private val project: Project) :
             }.bottomGap(BottomGap.MEDIUM).enabledIf(!disabledConfiguration.selected)
 
             // *********************
+            // Run on reformat row
+            // *********************
+            row {
+                checkBox(OxfmtBundle.message("oxfmt.run.on.reformat.label"))
+                    .bindSelected(settings::runOnReformat)
+                val shortcutText = KeymapUtil.getFirstKeyboardShortcutText(IdeActions.ACTION_EDITOR_REFORMAT)
+                if (shortcutText.isNotBlank()) {
+                    comment(shortcutText)
+                }
+            }.enabledIf(!disabledConfiguration.selected)
+
+            // *********************
+            // Code style modifier row
+            // *********************
+            row {
+                codeStyleModifierCheckBox = checkBox(
+                    OxfmtBundle.message("oxfmt.checkbox.code.style.modification")
+                ).bindSelected(
+                    { settings.configurationMode != ConfigurationMode.DISABLED && settings.codeStyleSettingsModifierEnabled },
+                    { settings.codeStyleSettingsModifierEnabled = it }
+                ).component
+
+                val helpLabel = ContextHelpLabel.create(
+                    OxfmtBundle.message(
+                        "oxfmt.checkbox.code.style.modification.help.text",
+                        ApplicationNamesInfo.getInstance().fullProductName
+                    )
+                )
+                helpLabel.border = JBUI.Borders.emptyLeft(UIUtil.DEFAULT_HGAP)
+                cell(helpLabel)
+            }.enabledIf(!disabledConfiguration.selected)
+
+            // *********************
             // Apply fixes on save row
             // *********************
             row {
@@ -149,6 +186,7 @@ class OxfmtConfigurable(private val project: Project) :
                 ApplicationManager.getApplication().invokeLater {
                     server.restartServer()
                 }
+                CodeStyleSettingsManager.getInstance(project).notifyCodeStyleSettingsChanged()
             }
         }
     }
@@ -179,6 +217,10 @@ class OxfmtConfigurable(private val project: Project) :
                 settings.configurationMode = mode
             }
         }
+    }
+
+    fun uncheckCodeStyleModifierCheckBox() {
+        codeStyleModifierCheckBox.isSelected = false
     }
 
     companion object {

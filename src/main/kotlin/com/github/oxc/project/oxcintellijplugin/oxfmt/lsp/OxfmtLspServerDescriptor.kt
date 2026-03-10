@@ -85,7 +85,7 @@ class OxfmtLspServerDescriptor(
 
     override val lspCompletionSupport = null
 
-    override val lspFormattingSupport = OxfmtLspFormattingSupport(project)
+    override val lspFormattingSupport = OxfmtLspFormattingSupport()
 
     override val lspHoverSupport = false
 

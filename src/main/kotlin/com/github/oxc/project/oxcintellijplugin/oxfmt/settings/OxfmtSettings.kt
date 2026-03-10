@@ -55,6 +55,18 @@ class OxfmtSettings(private val project: Project) :
             state.fixAllOnSave = value
         }
 
+    var runOnReformat: Boolean
+        get() = isEnabled() && state.runOnReformat
+        set(value) {
+            state.runOnReformat = value
+        }
+
+    var codeStyleSettingsModifierEnabled: Boolean
+        get() = isEnabled() && state.codeStyleSettingsModifierEnabled
+        set(value) {
+            state.codeStyleSettingsModifierEnabled = value
+        }
+
     fun isEnabled(): Boolean {
         return configurationMode !== ConfigurationMode.DISABLED
     }
